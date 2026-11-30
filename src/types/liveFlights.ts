@@ -1,0 +1,30 @@
+export interface LiveFlightAirport {
+  identifier: string
+  name: string | null
+}
+
+export interface LiveFlightAircraft {
+  name: string | null
+  registration: string | null
+}
+
+export interface LiveFlightArrival {
+  datetime: string
+  label: string
+}
+
+export interface LiveFlight {
+  id: string
+  callsign: string
+  aircraft: LiveFlightAircraft
+  departure: LiveFlightAirport
+  arrival: LiveFlightAirport
+  // Whole per cent from the API's 0–1 progress; null when vAMSYS gives no distance to go.
+  progressPercent: number | null
+  distanceRemainingLabel: string | null
+  timeRemainingLabel: string | null
+  estimatedArrival: LiveFlightArrival | null
+}
+
+export type LiveFlightsState =
+  { status: 'loading' } | { status: 'error' } | { status: 'ready'; flights: LiveFlight[] }

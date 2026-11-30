@@ -1,0 +1,38 @@
+:root {
+  --color-bg: #003216;
+  --color-text: #f3ede1;
+  --color-text-muted: rgba(243, 237, 225, 0.65);
+  --color-accent: #e77f00;
+  --color-on-accent: #6abf4b;
+  --color-logo: #006937;
+  --color-line: rgba(243, 237, 225, 0.2);
+
+  /* Greens */
+  --color-royal-green: #006937;
+  --color-palm-green: #6abf4b;
+  --color-emerald: #003216;
+  --color-momentum-green: #7ed487;
+  --color-futuristic-green: #b7f2b1;
+
+  /* Blues */
+  --color-sky-blue: #0082ca;
+  --color-royal-blue: #002856;
+  --color-midnight-blue: #000129;
+  --color-vision-blue: #80cbec;
+  --color-wadi: #b6dfff;
+
+  /* Desert */
+  --color-medjool: #7d1822;
+  --color-sunrise: #e77f00;
+  --color-hospitality: #fed7c1;
+  --color-sand: #f3ede1;
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: 'Sora Variable', system-ui, sans-serif;
+    font-synthesis: none;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+}
