@@ -1,0 +1,14 @@
+// Vercel Functions run as native ESM without bundling, so nodenext makes tsc reject
+// relative imports that lack the .js extension Node needs at runtime.
+{
+  "extends": "@tsconfig/node24/tsconfig.json",
+  "include": ["api/**/*.ts", "server/**/*.ts"],
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.server.tsbuildinfo"
+  }
+}
