@@ -22,7 +22,7 @@ const events = computed(() =>
 </script>
 
 <template>
-  <SurfaceCard variant="panel" aria-labelledby="events-heading">
+  <SurfaceCard variant="panel" class="events-card" aria-labelledby="events-heading">
     <div class="events-card__header">
       <div>
         <h3 id="events-heading" class="events-card__title">Upcoming Events</h3>
@@ -46,6 +46,12 @@ const events = computed(() =>
 </template>
 
 <style scoped>
+/* The card spans the whole About row, matching the live flights board above it. */
+.events-card {
+  box-sizing: border-box;
+  width: 100%;
+}
+
 /* The toggle wraps under the title on the narrowest phones rather than squeezing it. */
 .events-card__header {
   display: flex;

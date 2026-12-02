@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FleetState } from '@/types/fleet'
 import photoUrl from '@/assets/VA-Pictures/Ezekiel-A320.webp'
-import FleetTable from '@/components/Fleet/FleetTable.vue'
+import FleetCards from '@/components/Fleet/FleetCards.vue'
 import EyebrowLabel from '@/components/Shared/EyebrowLabel.vue'
 import PanelBackdrop from '@/components/Shared/PanelBackdrop.vue'
 import StatusMessage from '@/components/Shared/StatusMessage.vue'
@@ -20,7 +20,9 @@ defineProps<{ state: FleetState }>()
       message="The fleet is unavailable right now."
     />
     <StatusMessage v-else-if="state.groups.length === 0" message="No aircraft listed yet." />
-    <FleetTable v-else :groups="state.groups" labelled-by="fleet-heading" />
+    <div v-else class="fleet-card__body">
+      <FleetCards :groups="state.groups" />
+    </div>
   </SurfaceCard>
 </template>
 
@@ -29,6 +31,10 @@ defineProps<{ state: FleetState }>()
 .fleet-card {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -55,5 +61,14 @@ defineProps<{ state: FleetState }>()
 
 .fleet-card__title {
   margin: 0 0 0.75rem;
+}
+
+/* Centres the card row in the height the About grid gives the panel, without squashing it. */
+.fleet-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
 }
 </style>

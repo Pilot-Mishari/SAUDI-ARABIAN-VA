@@ -22,16 +22,18 @@ const headingId = `${homeSections.about}-heading`
       <!-- A hidden title still names the section in screen-reader heading navigation. -->
       <VisuallyHidden :id="headingId" as="h2">About</VisuallyHidden>
       <div class="about-section__grid">
-        <slot name="network" />
+        <div class="about-section__network">
+          <slot name="network" />
+        </div>
         <div class="about-section__aside">
           <slot name="aside" />
+        </div>
+        <div class="about-section__flights">
+          <slot name="flights" />
         </div>
         <div class="about-section__events">
           <slot name="events" />
           <slot name="crew" />
-        </div>
-        <div class="about-section__fleet">
-          <slot name="fleet" />
         </div>
       </div>
     </section>
@@ -61,45 +63,47 @@ const headingId = `${homeSections.about}-heading`
   gap: 1.5rem;
 }
 
-/* Mirrors the site header breakpoint below it the aside sits under the network card. The tracker
-   keeps its own height rather than stretching to the card's. */
+/* Fleet sits where the live flights card used to; the new board follows it directly. */
+.about-section__grid {
+  grid-template-areas:
+    'network'
+    'fleet'
+    'flights'
+    'events';
+}
+
+.about-section__network {
+  grid-area: network;
+  min-width: 0;
+}
+
+.about-section__aside {
+  grid-area: fleet;
+  min-width: 0;
+}
+
+.about-section__flights {
+  grid-area: flights;
+  min-width: 0;
+}
+
+.about-section__events {
+  grid-area: events;
+  min-width: 0;
+}
+
+/* Fleet takes the network card's row height, so the board starts straight beneath it. */
 @media (min-width: 56rem) {
-  /* The network card is a square as wide as its column. */
   .about-section__grid {
     --network-card-size: 28rem;
 
     grid-template-columns: minmax(0, var(--network-card-size)) minmax(18rem, 1fr);
-    grid-template-rows: var(--network-card-size) auto;
-    align-items: start;
-  }
-
-  /* The tracker takes the network card's height so the two stand level. */
-  .about-section__aside {
-    grid-template-rows: var(--network-card-size);
-  }
-
-  .about-section__fleet {
-    grid-row: 2;
-    grid-column: 1;
-  }
-
-  /* Events and crew sit under the tracker until a third column fits. */
-  .about-section__events {
-    grid-row: 2;
-    grid-column: 2;
-  }
-}
-
-/* Events and crew only move beside the tracker once both keep a readable width. */
-@media (min-width: 85rem) {
-  .about-section__grid {
-    grid-template-columns: minmax(0, var(--network-card-size)) minmax(0, 3fr) minmax(0, 2fr);
-  }
-
-  /* Spanning both rows keeps a long events list from pushing fleet away from the network card. */
-  .about-section__events {
-    grid-row: 1 / span 2;
-    grid-column: 3;
+    grid-template-rows: var(--network-card-size) auto auto;
+    grid-template-areas:
+      'network fleet'
+      'flights flights'
+      'events events';
+    align-items: stretch;
   }
 }
 </style>

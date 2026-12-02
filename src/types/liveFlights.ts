@@ -5,8 +5,11 @@ export interface LiveFlightAirport {
 
 export interface LiveFlightAircraft {
   name: string | null
+  type: string | null
   registration: string | null
 }
+
+export type LiveFlightStatus = 'BOARDING' | 'DELAYED' | 'DEPARTED' | 'ARRIVED'
 
 export interface LiveFlightArrival {
   datetime: string
@@ -24,6 +27,9 @@ export interface LiveFlight {
   distanceRemainingLabel: string | null
   timeRemainingLabel: string | null
   estimatedArrival: LiveFlightArrival | null
+  // Scheduled departure from the flight plan; null when vAMSYS gives none.
+  scheduledDeparture: string | null
+  status: LiveFlightStatus | null
 }
 
 export type LiveFlightsState =

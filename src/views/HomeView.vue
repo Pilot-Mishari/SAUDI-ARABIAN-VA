@@ -5,12 +5,13 @@ import AboutSection from '@/components/About/AboutSection.vue'
 import CrewPanel from '@/components/Crew/CrewPanel.vue'
 import EventsCard from '@/components/Events/EventsCard.vue'
 import FleetCard from '@/components/Fleet/FleetCard.vue'
-import LiveFlightsWidget from '@/components/LiveFlights/LiveFlightsWidget.vue'
+import LiveFlightsBoard from '@/components/LiveFlights/LiveFlightsBoard.vue'
 import NetworkCard from '@/components/Network/NetworkCard.vue'
 import PartnersBand from '@/components/Partners/PartnersBand.vue'
 import { partners } from '@/data/partners'
 import { getHubCities } from '@/services/networkService'
 import { useAirlineStats } from '@/composables/useAirlineStats'
+import { useCrew } from '@/composables/useCrew'
 import { useCrewFigures } from '@/composables/useCrewFigures'
 import { useEvents } from '@/composables/useEvents'
 import { useFleet } from '@/composables/useFleet'
@@ -26,7 +27,8 @@ const liveFlights = useLiveFlights()
 const recentFlights = useRecentFlights()
 const networkStats = useNetworkStats(network, fleet, liveFlights)
 const airlineStats = useAirlineStats()
-const crewFigures = useCrewFigures(airlineStats)
+const crew = useCrew()
+const crewFigures = useCrewFigures(airlineStats, crew)
 const events = useEvents()
 const hubCities = getHubCities()
 const { visible: privacyVisible, dismiss: dismissPrivacy } = usePrivacyNotice()
@@ -44,16 +46,16 @@ const { visible: privacyVisible, dismiss: dismissPrivacy } = usePrivacyNotice()
       <NetworkCard :state="network" :stats="networkStats" :hubs="hubCities" />
     </template>
     <template #aside>
-      <LiveFlightsWidget :state="liveFlights" :recent="recentFlights" />
+      <FleetCard :state="fleet" />
+    </template>
+    <template #flights>
+      <LiveFlightsBoard :state="liveFlights" :recent="recentFlights" />
     </template>
     <template #crew>
       <CrewPanel :figures="crewFigures" />
     </template>
     <template #events>
       <EventsCard :state="events" />
-    </template>
-    <template #fleet>
-      <FleetCard :state="fleet" />
     </template>
   </AboutSection>
 </template>

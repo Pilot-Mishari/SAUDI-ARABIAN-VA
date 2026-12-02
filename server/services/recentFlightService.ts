@@ -1,5 +1,5 @@
 import { memoise } from '../cache.js'
-import { SafeError, parseEach, parseOrThrow } from '../errors.js'
+import { parseEach, parseOrThrow } from '../errors.js'
 import { CursorPageSchema } from '../schemas/page.js'
 import {
   ApiFlightPilotSchema,
@@ -20,8 +20,9 @@ import { isActive } from './crewService.js'
 const MEMO_MS = 4 * 60_000
 // Back off after a failure so an outage is not hammered against the airline-wide rate limit.
 const BACKOFF_MS = 60_000
-// The list under the live flights tile has room for this many.
-const MAX_FLIGHTS = 5
+// The board shows the last few days of landings, newest first.
+const MAX_FLIGHTS = 10
+const RECENT_WINDOW_MS = 4 * 24 * 60 * 60_000
 
 interface Joined {
   pirep: ApiPirep
@@ -71,8 +72,9 @@ function toFlight(
 async function load(): Promise<RecentFlights> {
   const { data } = parseOrThrow(CursorPageSchema, await getJson('pireps'), 'PIREPs')
   // Pending and rejected flights can still be struck off so only accepted ones are shown.
+  const since = Date.now() - RECENT_WINDOW_MS
   const pireps = parseEach(ApiPirepSchema, data, 'pireps')
-    .filter((pirep) => pirep.status === 'accepted')
+    .filter((pirep) => pirep.status === 'accepted' && pirep.landing_time >= since)
     .sort((a, b) => b.landing_time - a.landing_time)
 
   const pilots = byId(
@@ -97,8 +99,8 @@ async function load(): Promise<RecentFlights> {
   }
 
   if (unplaced > 0) console.warn(`recent-flights: skipped ${unplaced} with an unknown airport`)
-  // No flight at all is likelier an API fault than a quiet airline so failing keeps the stale copy.
-  if (joined.length === 0) throw new SafeError('no recent flights could be shown')
+  // A quiet four days is a real result: the board still has its live flights to show.
+  if (joined.length === 0) return parseOrThrow(RecentFlightsSchema, { flights: [] }, 'Output')
 
   const aircraft = await loadAircraft(joined)
   const flights = joined.map((flight) =>

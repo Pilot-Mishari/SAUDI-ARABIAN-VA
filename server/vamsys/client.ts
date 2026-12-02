@@ -45,8 +45,8 @@ const ENDPOINTS: { [E in Endpoint]: (...params: EndpointParams[E]) => string } =
   events: () => `${API}/activities/events?sort=start`,
   // Latest end first so the few finished events the site keeps sit on one page behind any upcoming.
   pastEvents: () => `${API}/activities/events?filter[include_past]=true&sort=-end&page[size]=30`,
-  // One page of the newest accepted landings is twice the list so skipped flights still leave it full.
-  pireps: () => `${API}/pireps?filter[status]=accepted&sort=-landing_time&page[size]=10`,
+  // Three times the board's list so flights skipped by a join still leave it full.
+  pireps: () => `${API}/pireps?filter[status]=accepted&sort=-landing_time&page[size]=30`,
 }
 
 // Fail fast so the CDN can fall back to its stale copy instead of holding the visitor.

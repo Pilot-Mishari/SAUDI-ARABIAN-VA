@@ -8,6 +8,8 @@ export const FlightMapResponseSchema = z.object({
 
 // Names and registrations are extras: an odd value blanks that field rather than drops the flight.
 const optional = <T extends z.ZodType>(schema: T) => schema.nullable().catch(null)
+// For fields vAMSYS may leave out entirely as well as null.
+const loose = <T extends z.ZodType>(schema: T) => schema.nullable().optional().catch(null)
 
 const AirportSchema = z.object({
   identifier: z
@@ -26,10 +28,13 @@ const AirportSchema = z.object({
 export const ApiLiveFlightSchema = z.object({
   booking: z.object({
     callsign: CallsignSchema,
+    // The IATA flight number behind the callsign, e.g. SV1440, used for the board's callsign.
+    flightNumber: loose(z.string().trim().max(12)),
   }),
   aircraft: optional(
     z.object({
       name: optional(displayName(80)),
+      type: loose(displayName(80)),
       registration: optional(RegistrationSchema),
     }),
   ),
@@ -41,6 +46,10 @@ export const ApiLiveFlightSchema = z.object({
     // Loose on purpose: the endpoint is experimental, so an odd format blanks the time
     // rather than drops the flight.
     estimatedArrivalTime: z.unknown(),
+    // Scheduled and actual departure, and the phase, decide the board's time and status.
+    std: z.unknown(),
+    atd: z.unknown(),
+    currentPhase: loose(displayName(40)),
   }),
 })
 
@@ -62,6 +71,8 @@ const PlaceSchema = z.strictObject({
   lon: z.number(),
 })
 
+export const LiveFlightStatusSchema = z.enum(['BOARDING', 'DELAYED', 'DEPARTED', 'ARRIVED'])
+
 // Strict on output so nothing beyond the public allowlist can be sent.
 export const LiveFlightsSchema = z.strictObject({
   flights: z.array(
@@ -69,6 +80,7 @@ export const LiveFlightsSchema = z.strictObject({
       callsign: z.string(),
       aircraft: z.strictObject({
         name: z.string().nullable(),
+        type: z.string().nullable(),
         registration: z.string().nullable(),
       }),
       departure: PlaceSchema,
@@ -78,9 +90,13 @@ export const LiveFlightsSchema = z.strictObject({
       progress: z.number().min(0).max(1).nullable(),
       estimatedArrivalTime: z.iso.datetime().nullable(),
       minutesRemaining: z.number().int().nonnegative().nullable(),
+      // When the flight is due to leave; null when vAMSYS holds no scheduled time.
+      scheduledDeparture: z.iso.datetime().nullable(),
+      status: LiveFlightStatusSchema.nullable(),
     }),
   ),
 })
 
 export type LiveFlights = z.infer<typeof LiveFlightsSchema>
 export type LiveFlight = LiveFlights['flights'][number]
+export type LiveFlightStatus = z.infer<typeof LiveFlightStatusSchema>
