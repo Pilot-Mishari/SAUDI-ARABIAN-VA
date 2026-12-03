@@ -6,38 +6,119 @@ const props = withDefaults(defineProps<{ char: string; animated?: boolean; delay
   delay: 0,
 })
 
-// Matches the keyframes below, so the temporary flaps are removed once they have landed.
-const FLIP_MS = 540
+// The order a split-flap module turns through. Real modules only spin forward, so a
+// change from A to X flips through every letter in between while A to B flips once.
+const WHEEL = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+// One full turn of a half reads comfortably at this pace.
+const SLOW_HALF_MS = 250
+// Strings of turns blur past quickly, so a long change finishes before the next switch.
+const FAST_HALF_MS = 45
+// Far-apart characters skip some faces so the board never spins for seconds at a time.
+const MAX_STEPS = 8
+// A single turn needs one extra frame after both halves land before the leaves are removed.
+const SETTLE_MS = 40
 
 const display = ref(props.char)
 const previous = ref(props.char)
 const flipping = ref(false)
 const flipKey = ref(0)
-let timer: ReturnType<typeof setTimeout> | undefined
+const halfMs = ref(SLOW_HALF_MS)
+
+let startTimer: ReturnType<typeof setTimeout> | undefined
+let stepTimer: ReturnType<typeof setInterval> | undefined
+let settleTimer: ReturnType<typeof setTimeout> | undefined
+
+function clearTimers() {
+  clearTimeout(startTimer)
+  clearInterval(stepTimer)
+  clearTimeout(settleTimer)
+}
+
+// Every face from the current one up to the target, following the wheel forward.
+function pathTo(from: string, to: string): string[] {
+  const start = WHEEL.indexOf(from)
+  const end = WHEEL.indexOf(to)
+  if (start === -1 || end === -1) return [to]
+
+  const steps: string[] = []
+  let index = start
+  do {
+    index = (index + 1) % WHEEL.length
+    steps.push(WHEEL.charAt(index))
+  } while (index !== end)
+
+  if (steps.length <= MAX_STEPS) return steps
+
+  // Sample the wheel evenly when the distance is long: still more turns than a short
+  // change, but bounded so a full departure board finishes promptly.
+  const capped: string[] = []
+  for (let step = 1; step <= MAX_STEPS; step += 1) {
+    const face = steps[Math.round((step * steps.length) / MAX_STEPS) - 1]
+    if (face !== undefined) capped.push(face)
+  }
+  return capped
+}
 
 // A tile only turns when its own value changes: unchanged characters keep their face still.
 watch(
   () => props.char,
   (next) => {
-    if (next === display.value) return
-    previous.value = display.value
-    display.value = next
-    if (!props.animated) return
-
-    clearTimeout(timer)
-    flipKey.value += 1
-    flipping.value = true
-    timer = setTimeout(() => {
+    clearTimers()
+    if (next === display.value) {
       flipping.value = false
-    }, FLIP_MS + props.delay)
+      return
+    }
+    if (!props.animated) {
+      display.value = next
+      flipping.value = false
+      return
+    }
+
+    const path = pathTo(display.value, next)
+    const first = path[0]
+    if (first === undefined) return
+    halfMs.value = path.length > 1 ? FAST_HALF_MS : SLOW_HALF_MS
+    const stepMs = halfMs.value * 2
+
+    startTimer = setTimeout(() => {
+      flipping.value = true
+      previous.value = display.value
+      display.value = first
+      flipKey.value += 1
+
+      if (path.length === 1) {
+        settleTimer = setTimeout(() => {
+          flipping.value = false
+        }, stepMs + SETTLE_MS)
+        return
+      }
+
+      let cursor = 1
+      stepTimer = setInterval(() => {
+        if (cursor >= path.length) {
+          clearInterval(stepTimer)
+          settleTimer = setTimeout(() => {
+            flipping.value = false
+          }, stepMs + SETTLE_MS)
+          return
+        }
+        const step = path[cursor]
+        if (step !== undefined) {
+          previous.value = display.value
+          display.value = step
+          flipKey.value += 1
+        }
+        cursor += 1
+      }, stepMs)
+    }, props.delay)
   },
 )
 
-onBeforeUnmount(() => clearTimeout(timer))
+onBeforeUnmount(clearTimers)
 </script>
 
 <template>
-  <span class="flap-char" :style="{ '--flap-delay': `${delay}ms` }">
+  <span class="flap-char" :style="{ '--flap-half': `${halfMs}ms` }">
     <span class="flap-char__half flap-char__half--top">
       <span class="flap-char__glyph">{{ display }}</span>
     </span>
@@ -64,7 +145,13 @@ onBeforeUnmount(() => clearTimeout(timer))
   width: var(--flap-tile-width, 0.9rem);
   height: var(--flap-tile-height, 1.45rem);
   perspective: 240px;
-  color: #f4f4f4;
+  --flap-face: color-mix(
+    in srgb,
+    var(--surface-card-tint, #00401e) 55%,
+    var(--color-midnight-blue)
+  );
+
+  color: var(--color-sand);
   font-family: 'Cascadia Mono', Consolas, 'Roboto Mono', ui-monospace, monospace;
   font-size: var(--flap-font-size, 0.72rem);
   font-weight: 700;
@@ -80,7 +167,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   height: 50%;
   box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid #333;
+  border: 1px solid var(--color-line);
 }
 
 .flap-char__half--top,
@@ -88,7 +175,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   top: 0;
   border-bottom: 0;
   border-radius: 3px 3px 0 0;
-  background: #1c1c1c;
+  background: var(--flap-face);
 }
 
 .flap-char__half--bottom,
@@ -96,7 +183,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   bottom: 0;
   border-top: 0;
   border-radius: 0 0 3px 3px;
-  background: #141414;
+  background: var(--flap-face);
 }
 
 /* The glyph spans the full tile inside each clipped half, so the halves line up exactly. */
@@ -127,15 +214,14 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 .flap-char__leaf--top {
   transform-origin: 50% 100%;
-  animation: flap-down 250ms ease-in forwards;
-  animation-delay: var(--flap-delay, 0ms);
+  animation: flap-down var(--flap-half, 250ms) ease-in forwards;
 }
 
 .flap-char__leaf--bottom {
   transform-origin: 50% 0%;
   transform: rotateX(90deg);
-  animation: flap-up 250ms ease-out forwards;
-  animation-delay: calc(var(--flap-delay, 0ms) + 250ms);
+  animation: flap-up var(--flap-half, 250ms) ease-out forwards;
+  animation-delay: var(--flap-half, 250ms);
 }
 
 /* The seam between the two leaves reads as the split every real tile has. */
@@ -146,7 +232,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   left: 0;
   z-index: 3;
   height: 1px;
-  background: rgb(255 255 255 / 0.12);
+  background: color-mix(in srgb, var(--color-sand) 12%, transparent);
   content: '';
 }
 

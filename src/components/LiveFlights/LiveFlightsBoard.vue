@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { LiveFlight, LiveFlightsState } from '@/types/liveFlights'
 import type { RecentFlightsState } from '@/types/recentFlights'
 import SplitFlapText from '@/components/LiveFlights/SplitFlapText.vue'
+import SurfaceCard from '@/components/Shared/SurfaceCard.vue'
 import { formatUtcTime } from '@/services/liveFlightService'
 import { cityFor } from '@/services/networkService'
 
@@ -33,7 +34,7 @@ const STATUS_LENGTH = 9
 const MAX_ROWS = 5
 
 // The header turns on its own clock, independent of how often the flight data is polled.
-const SWITCH_MS = 5_000
+const SWITCH_MS = 8_000
 
 const mode = ref<BoardMode>('departure')
 let timer: ReturnType<typeof setInterval> | undefined
@@ -120,7 +121,7 @@ const unavailable = computed(
 </script>
 
 <template>
-  <section class="live-board" aria-labelledby="live-board-heading">
+  <SurfaceCard variant="panel" class="live-board" aria-labelledby="live-board-heading">
     <h3 id="live-board-heading" class="live-board__title">Live flights</h3>
 
     <p v-if="liveLoading && rows.length === 0" class="live-board__message" role="status">
@@ -164,35 +165,30 @@ const unavailable = computed(
         </tr>
       </tbody>
     </table>
-  </section>
+  </SurfaceCard>
 </template>
 
 <style scoped>
-/* Full-width black board; no card or scroll box around it. */
+/* SurfaceCard supplies the tint, blur, border and radius the other panels use. */
 .live-board {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: clamp(0.9rem, 1.5vw, 1.5rem);
-  background: #050505;
-  color: #f4f4f4;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
 }
 
 .live-board__title {
   margin: 0 0 1rem;
-  color: #f4f4f4;
-  font-size: 0.9375rem;
+  color: var(--color-sand);
+  font-size: 1.25rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .live-board__message {
   margin: 0;
   padding: 1rem 0.25rem;
-  color: rgb(244 244 244 / 0.7);
+  color: var(--color-text-muted);
   text-align: center;
 }
 
@@ -204,23 +200,14 @@ const unavailable = computed(
 
 .live-board__table th {
   padding: 0.4rem;
-  border-bottom: 1px solid #2c2c2c;
-  background: #0b0b0b;
+  border-bottom: 1px solid var(--color-line);
   text-align: start;
   white-space: nowrap;
 }
 
-.live-board__table th:first-child {
-  border-radius: 0.375rem 0 0;
-}
-
-.live-board__table th:last-child {
-  border-radius: 0 0.375rem 0 0;
-}
-
 .live-board__table td {
   padding: 0.35rem 0.4rem;
-  border-bottom: 1px solid #1a1a1a;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
   white-space: nowrap;
 }
 
