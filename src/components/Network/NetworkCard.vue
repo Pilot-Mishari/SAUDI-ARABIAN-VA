@@ -9,9 +9,7 @@ import StatusMessage from '@/components/Shared/StatusMessage.vue'
 defineProps<{ state: NetworkState; stats: NetworkStat[]; hubs: string }>()
 
 // Keeps the coastline data out of the main bundle.
-const NetworkMap = defineAsyncComponent(
-  () => import('@/components/Network/NetworkMap.vue'),
-)
+const NetworkMap = defineAsyncComponent(() => import('@/components/Network/NetworkMap.vue'))
 
 // One switch for the map and the ticker, so nothing on the card keeps moving once it is pressed.
 const paused = ref(false)

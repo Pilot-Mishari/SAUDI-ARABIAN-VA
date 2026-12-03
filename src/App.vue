@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { Analytics } from '@vercel/analytics/vue'
 import SiteHeader from '@/components/Layout/SiteHeader.vue'
 import SiteFooter from '@/components/Layout/SiteFooter.vue'
 import RevealOnScroll from '@/components/Shared/RevealOnScroll.vue'
@@ -19,6 +20,7 @@ const fullBleed = computed(() => route.meta.fullBleedHero === true)
     <RevealOnScroll>
       <SiteFooter :items="legalNav" />
     </RevealOnScroll>
+    <Analytics />
   </div>
 </template>
 
