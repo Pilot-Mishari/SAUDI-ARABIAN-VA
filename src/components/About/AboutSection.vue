@@ -61,8 +61,7 @@ const headingId = `${homeSections.about}-heading`
   gap: 1.5rem;
 }
 
-/* Mirrors the site header breakpoint below it the aside sits under the network card. The tracker
-   keeps its own height rather than stretching to the card's. */
+/* Stack all sections naturally on small screens. */
 @media (min-width: 56rem) {
   /* The network card is a square as wide as its column. */
   .about-section__grid {
@@ -73,30 +72,31 @@ const headingId = `${homeSections.about}-heading`
     align-items: start;
   }
 
-  /* The tracker takes the network card's height so the two stand level. */
+  /* The live-flights widget fills the height of the network card. */
   .about-section__aside {
+    grid-row: 1;
+    grid-column: 2;
     grid-template-rows: var(--network-card-size);
   }
 
+  /* The second row is fully used: Fleet on the left, Events/Crew on the right. */
   .about-section__fleet {
     grid-row: 2;
     grid-column: 1;
   }
 
-  /* Events and crew sit under the tracker until a third column fits. */
   .about-section__events {
     grid-row: 2;
     grid-column: 2;
   }
 }
 
-/* Events and crew only move beside the tracker once both keep a readable width. */
+/* On very wide screens, Events/Crew take the third column and span both rows. */
 @media (min-width: 85rem) {
   .about-section__grid {
     grid-template-columns: minmax(0, var(--network-card-size)) minmax(0, 3fr) minmax(0, 2fr);
   }
 
-  /* Spanning both rows keeps a long events list from pushing fleet away from the network card. */
   .about-section__events {
     grid-row: 1 / span 2;
     grid-column: 3;

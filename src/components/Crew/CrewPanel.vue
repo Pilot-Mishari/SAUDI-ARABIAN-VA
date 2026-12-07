@@ -29,11 +29,11 @@ defineProps<{ figures: CrewFigure[] }>()
 </template>
 
 <style scoped>
-/* Positioned to anchor the stretched link and sized to its figures rather than the column. */
+/* Positioned to anchor the stretched link and spanning the same row as the events card. */
 .crew-panel {
   position: relative;
-  width: fit-content;
-  max-width: 100%;
+  box-sizing: border-box;
+  width: 100%;
   transition: border-color 0.15s ease;
 }
 
@@ -79,13 +79,13 @@ defineProps<{ figures: CrewFigure[] }>()
   transform: translateX(0.2rem);
 }
 
-/* A step below the network card's figures and stacked only once the card runs out of room. */
+/* A step below the network card's figures, spread across the full panel width. */
 .crew-panel__figures {
   --stat-tile-value-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
 
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 1.25rem 2rem;
   margin: 0;
 }
 

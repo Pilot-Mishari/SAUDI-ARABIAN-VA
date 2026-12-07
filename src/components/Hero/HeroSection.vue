@@ -17,7 +17,7 @@ import PillLink from '@/components/Shared/PillLink.vue'
     />
     <div class="hero__content">
       <h1 id="hero-title" class="hero__title">Saudia Virtual</h1>
-      <p class="hero__lead">A Passion For The Kingdom</p>
+      <p class="hero__lead">The Jewel of the Middle East</p>
       <p class="hero__summary">A virtual airline fuelled by passion and community.</p>
       <div class="hero__row">
         <PillLink :to="{ name: 'join' }" class="hero__join">How to Join</PillLink>

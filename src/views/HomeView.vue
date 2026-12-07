@@ -11,6 +11,7 @@ import PartnersBand from '@/components/Partners/PartnersBand.vue'
 import { partners } from '@/data/partners'
 import { getHubCities } from '@/services/networkService'
 import { useAirlineStats } from '@/composables/useAirlineStats'
+import { useCrew } from '@/composables/useCrew'
 import { useCrewFigures } from '@/composables/useCrewFigures'
 import { useEvents } from '@/composables/useEvents'
 import { useFleet } from '@/composables/useFleet'
@@ -26,7 +27,8 @@ const liveFlights = useLiveFlights()
 const recentFlights = useRecentFlights()
 const networkStats = useNetworkStats(network, fleet, liveFlights)
 const airlineStats = useAirlineStats()
-const crewFigures = useCrewFigures(airlineStats)
+const crew = useCrew()
+const crewFigures = useCrewFigures(airlineStats, crew)
 const events = useEvents()
 const hubCities = getHubCities()
 const { visible: privacyVisible, dismiss: dismissPrivacy } = usePrivacyNotice()

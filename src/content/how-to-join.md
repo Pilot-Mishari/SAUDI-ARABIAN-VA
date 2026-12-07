@@ -15,6 +15,6 @@ Select **Join Now** below. It opens Saudia Virtual’s sign-up page on vAMSYS.
 
 ## 3. Verify on Discord
 
-Once you have joined the airline, join our [Discord server](https://discord.gg/saudiava) and verify your account there.
+Once you have joined the airline, join our [Discord server](https://discord.gg/8cEwDcFyJ9) and verify your account there.
 
 Welcome aboard.

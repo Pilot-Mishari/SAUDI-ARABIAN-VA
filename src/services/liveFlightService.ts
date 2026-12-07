@@ -16,6 +16,7 @@ const ResponseSchema = z.strictObject({
       callsign: z.string().check(z.regex(/^[A-Z0-9]{2,10}$/)),
       aircraft: z.strictObject({
         name: z.nullable(z.string().check(z.minLength(1), z.maxLength(80))),
+        type: z.nullable(z.string().check(z.minLength(1), z.maxLength(80))),
         registration: z.nullable(z.string().check(z.regex(/^[A-Z0-9-]{2,10}$/))),
       }),
       departure: PlaceSchema,
@@ -25,6 +26,8 @@ const ResponseSchema = z.strictObject({
       progress: z.nullable(z.number().check(z.gte(0), z.lte(1))),
       estimatedArrivalTime: z.nullable(z.iso.datetime()),
       minutesRemaining: z.nullable(z.int().check(z.nonnegative())),
+      scheduledDeparture: z.nullable(z.iso.datetime()),
+      status: z.nullable(z.enum(['BOARDING', 'DELAYED', 'DEPARTED', 'ARRIVED'])),
     }),
   ),
 })
@@ -58,7 +61,11 @@ function toLiveFlight(flight: ApiLiveFlight): Omit<LiveFlight, 'id'> {
   const eta = flight.estimatedArrivalTime
   return {
     callsign: flight.callsign,
-    aircraft: { name: flight.aircraft.name, registration: flight.aircraft.registration },
+    aircraft: {
+      name: flight.aircraft.name,
+      type: flight.aircraft.type,
+      registration: flight.aircraft.registration,
+    },
     departure: { identifier: flight.departure.identifier, name: flight.departure.name },
     arrival: { identifier: flight.arrival.identifier, name: flight.arrival.name },
     progressPercent: flight.progress === null ? null : Math.round(flight.progress * 100),
@@ -69,6 +76,8 @@ function toLiveFlight(flight: ApiLiveFlight): Omit<LiveFlight, 'id'> {
     timeRemainingLabel:
       flight.minutesRemaining === null ? null : formatDuration(flight.minutesRemaining),
     estimatedArrival: eta === null ? null : { datetime: eta, label: `${formatUtcTime(eta)} UTC` },
+    scheduledDeparture: flight.scheduledDeparture,
+    status: flight.status,
   }
 }
 
