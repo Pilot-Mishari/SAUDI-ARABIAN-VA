@@ -5,7 +5,7 @@ import AboutSection from '@/components/About/AboutSection.vue'
 import CrewPanel from '@/components/Crew/CrewPanel.vue'
 import EventsCard from '@/components/Events/EventsCard.vue'
 import FleetCard from '@/components/Fleet/FleetCard.vue'
-import LiveFlightsBoard from '@/components/LiveFlights/LiveFlightsBoard.vue'
+import LiveFlightsWidget from '@/components/LiveFlights/LiveFlightsWidget.vue'
 import NetworkCard from '@/components/Network/NetworkCard.vue'
 import PartnersBand from '@/components/Partners/PartnersBand.vue'
 import { partners } from '@/data/partners'
@@ -46,16 +46,16 @@ const { visible: privacyVisible, dismiss: dismissPrivacy } = usePrivacyNotice()
       <NetworkCard :state="network" :stats="networkStats" :hubs="hubCities" />
     </template>
     <template #aside>
-      <FleetCard :state="fleet" />
-    </template>
-    <template #flights>
-      <LiveFlightsBoard :state="liveFlights" :recent="recentFlights" />
+      <LiveFlightsWidget :state="liveFlights" :recent="recentFlights" />
     </template>
     <template #crew>
       <CrewPanel :figures="crewFigures" />
     </template>
     <template #events>
       <EventsCard :state="events" />
+    </template>
+    <template #fleet>
+      <FleetCard :state="fleet" />
     </template>
   </AboutSection>
 </template>
