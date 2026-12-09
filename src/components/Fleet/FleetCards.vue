@@ -31,24 +31,21 @@ const cards = computed(() =>
 </template>
 
 <style scoped>
-/* A single row of fixed-minimum cards; when they do not fit the row scrolls instead of shrinking. */
+/* The cards grow to fill every line, so the last one always ends flush with the card edge. */
 .fleet-cards {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(7rem, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: stretch;
   margin: 0;
-  padding: 0 0 0.5rem;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
+  padding: 0;
   list-style: none;
-  scrollbar-width: thin;
 }
 
-/* Equal heights come from the grid row; the count sits on the baseline at the bottom. */
+/* Equal heights from the stretched row; the count sits on the baseline at the bottom. */
 .fleet-card-item {
   display: flex;
+  flex: 1 1 8rem;
   flex-direction: column;
   box-sizing: border-box;
   min-width: 0;
