@@ -68,7 +68,7 @@ const headingId = `${homeSections.about}-heading`
     --network-card-size: 28rem;
 
     grid-template-columns: minmax(0, var(--network-card-size)) minmax(18rem, 1fr);
-    grid-template-rows: var(--network-card-size) auto;
+    grid-template-rows: var(--network-card-size) auto auto;
     align-items: start;
   }
 
@@ -79,27 +79,17 @@ const headingId = `${homeSections.about}-heading`
     grid-template-rows: var(--network-card-size);
   }
 
-  /* The second row is fully used: Fleet on the left, Events/Crew on the right. */
+  /* Events and crew share one row under the network card and the live flights. */
+  .about-section__events {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  /* The fleet takes its own row across the whole panel width. */
   .about-section__fleet {
-    grid-row: 2;
-    grid-column: 1;
-  }
-
-  .about-section__events {
-    grid-row: 2;
-    grid-column: 2;
-  }
-}
-
-/* On very wide screens, Events/Crew take the third column and span both rows. */
-@media (min-width: 85rem) {
-  .about-section__grid {
-    grid-template-columns: minmax(0, var(--network-card-size)) minmax(0, 3fr) minmax(0, 2fr);
-  }
-
-  .about-section__events {
-    grid-row: 1 / span 2;
-    grid-column: 3;
+    grid-row: 3;
+    grid-column: 1 / -1;
   }
 }
 </style>
